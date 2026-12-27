@@ -1,0 +1,63 @@
+/* This rule targets only the existing header shortcut. */
+.header .header-right > button.admin-link[data-action="admin"] {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 155px;
+  height: 41px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid #86e0ca;
+  background: #e2f4ec;
+  color: #066d68;
+  box-shadow: 0 4px 13px #087f7926, 0 1px 3px #203b4010;
+  font: 700 13px/1.2 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.header .header-right > .admin-link[data-action="admin"] .ui-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  flex: none;
+}
+:lang(ru) .header-right > .admin-link[data-action="admin"] > span { font-size: 0 }
+:lang(ru) .header-right > .admin-link[data-action="admin"] > span::after {
+  content: "Админ-панель";
+  font-size: 13px;
+}
+.header .header-right > button.admin-link[data-action="admin"]:is(:hover,.active) {
+  border-color: #5bc9af;
+  background: #d3efe5;
+  color: #045f5a;
+}
+@media(max-width: 1080px) {
+  .header .header-right > button.admin-link[data-action="admin"] {
+    min-width: auto;
+    padding: 0 9px;
+    gap: 5px;
+    height: 36px;
+  }
+}
+@media (min-width: 721px) and (max-width: 940px), (max-width: 519px) {
+  .header .header-right > button.admin-link[data-action="admin"] {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    position: relative;
+  }
+  .header .header-right > .admin-link[data-action="admin"] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 360px) {
+  .header .header-right > button.admin-link[data-action="admin"] {
+    width: 32px; height: 32px;
+  }
+}
