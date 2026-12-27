@@ -1,0 +1,487 @@
+/* Browser language selection. No location, network or translation service required. */
+const languageNames={en:'English',uk:'Українська',ru:'Русский',tr:'Türkçe'};
+const languageKey='wayfar.ui-language';
+const langOf=tag=>String(tag||'').toLowerCase().split(/[-_]/)[0];
+
+const wfTurkish=new Map([["Авиабилеты", "Uçak biletleri"],
+ ["Автобусы", "Otobüsler"],
+ ["Мои брони", "Rezervasyonlarım"],
+ ["Админ-панель", "Yönetim paneli"],
+ ["Путешествия без границ", "Sınır tanımayan seyahatler"],
+ ["Мир ближе,", "Dünya"],
+ ["чем вы", "sandığınızdan"],
+ ["думаете.", "daha yakın."],
+ ["Авиабилеты и автобусные билеты в одном месте. Выберите направление и отправляйтесь в путь.", "Uçak ve otobüs biletleri tek yerde. Gideceğiniz yeri seçin ve yola çıkın."],
+ ["Поиск билетов", "Bilet ara"],
+ ["Самолёты", "Uçuşlar"],
+ ["В одну сторону", "Tek yön"],
+ ["Страна отправления", "Kalkış ülkesi"],
+ ["Поменять страны местами", "Ülkeleri değiştir"],
+ ["Страна назначения", "Varış ülkesi"],
+ ["Дата поездки", "Seyahat tarihi"],
+ ["Пассажиры", "Yolcular"],
+ ["Найти", "Ara"],
+ ["Демонстрационный режим", "Demo modu"],
+ ["Локальный демонстрационный режим", "Yerel demo modu"],
+ ["Расписание и тарифы тестовые. Оплата и выпуск настоящих билетов не подключены.", "Seferler ve ücretler deneme amaçlıdır. Gerçek bilet düzenlenmez."],
+ ["Расписание и тарифы тестовые. Заявки и симуляция проверки оплаты сохраняются только в этом браузере. Реальные деньги переводить не нужно.", "Seferler ve ücretler deneme amaçlıdır. Gerçek ödeme alınmaz."],
+ ["Результаты поиска", "Arama sonuçları"],
+ ["Сбросить поиск", "Aramayı temizle"],
+ ["Популярные направления", "Popüler rotalar"],
+ ["Выберите маршрут из демонстрационного каталога", "Demo kataloğundan bir rota seçin"],
+ ["Загрузка маршрутов…", "Rotalar yükleniyor…"],
+ ["Весь мир в одном поиске", "Tek aramayla dünyayı keşfedin"],
+ ["250 стран и территорий в справочнике.", "250 ülke ve bölge"],
+ ["Контроль направлений", "Seyahat kısıtlamaları"],
+ ["Авиабронирование в зонах риска ограничено.", "Riskli bölgelerde uçuş rezervasyonları kısıtlıdır."],
+ ["Прозрачные тарифы", "Şeffaf fiyatlar"],
+ ["Итоговая стоимость до подтверждения.", "Onaylamadan önce toplam tutarı görün"],
+ ["Управление каталогом, ценами и ограничениями", "Kataloğu, ücretleri ve kısıtlamaları yönetin"],
+ ["Локальное управление каталогом, ценами, заявками и ограничениями", "Yerel kataloğu, ücretleri ve kısıtlamaları yönetin"],
+ ["На сайт", "Siteye dön"],
+ ["Тарифы", "Ücretler"],
+ ["Новый маршрут", "Yeni rota"],
+ ["Ограничения", "Kısıtlamalar"],
+ ["Бронирования", "Rezervasyonlar"],
+ ["Заявки", "Talepler"],
+ ["Оплата", "Ödemeler"],
+ ["Мои бронирования", "Rezervasyonlarım"],
+ ["Заявки на проверку доступности и отдельные тестовые заказы. Настоящие платежи отключены.", "Müsaitlik talepleri ve ayrı deneme siparişleri"],
+ ["Заявки на поездки", "Seyahat talepleri"],
+ ["Запрос доступности у частного перевозчика. Это не оплаченный билет.", "Özel taşıyıcıya müsaitlik talebi göndermek bilet alındığı anlamına gelmez."],
+ ["Тестовые заказы", "Deneme siparişleri"],
+ ["Имитация бронирования и проверки оплаты — без переводов денег.", "Rezervasyon ve ödeme incelemesi simülasyonu"],
+ ["© 2026 Wayfar · Демонстрационный сервис", "© 2026 Wayfar · Demo hizmeti"],
+ ["Демонстрационный сервис", "Demo hizmeti"],
+ ["Авиационные предупреждения", "Havacılık uyarıları"],
+ ["Рекомендации для поездок", "Seyahat tavsiyeleri"],
+ ["Сервер временно недоступен.", "Sunucu geçici olarak kullanılamıyor."],
+ ["Ошибка запроса", "İstek başarısız oldu"],
+ ["Повторить", "Yeniden dene"],
+ ["Самолёт", "Uçuş"],
+ ["Автобус", "Otobüs"],
+ ["от", "başlangıç fiyatı"],
+ ["Нет доступных популярных маршрутов.", "Popüler rota bulunamadı."],
+ ["Автобусные билеты", "Otobüs biletleri"],
+ ["Тестовое расписание", "Deneme tarifesi"],
+ ["Авиабронирование недоступно", "Uçuş rezervasyonu yapılamıyor"],
+ ["Одно из выбранных направлений ограничено политикой безопасности Wayfar. Ограничение действует на отправление и прибытие. Это не подтверждение фактической доступности наземных маршрутов.", "Seçtiğiniz yerlerden birinde kısıtlama var."],
+ ["Проверить автобусы", "Otobüslere bak"],
+ ["В каталоге пока нет маршрутов", "Katalogda henüz rota yok"],
+ ["Страны доступны для поиска, но перевозчик или тестовый рейс ещё не добавлен.", "Ülkeleri arayabilirsiniz ancak bu rota için sefer yok."],
+ ["Добавить маршрут в админ-панели", "Yönetim panelinden rota ekleyin"],
+ ["Найдено вариантов", "Bulunan seçenekler"],
+ ["Сортировка", "Sıralama"],
+ ["Сначала дешевле", "Önce en düşük fiyat"],
+ ["Время отправления", "Kalkış saati"],
+ ["Рейс", "Sefer"],
+ ["Маршрут", "Rota"],
+ ["за", "toplam"],
+ ["пасс.", "yolcu"],
+ ["Выбрать", "Seç"],
+ ["Маршруты", "Rotalar"],
+ ["Страны и территории", "Ülke ve bölgeler"],
+ ["Ограничено для авиа", "Uçuş kısıtlamaları"],
+ ["Тарифы билетов", "Bilet ücretleri"],
+ ["Изменения сохраняются на сервере и вступают в силу для новых бронирований. Суммы указаны в EUR за пассажира.", "Değişiklikler sunucuya kaydedilir."],
+ ["Изменения сохраняются в этом браузере и вступают в силу для новых тестовых бронирований. Суммы указаны в EUR за пассажира.", "Değişiklikler bu tarayıcıya kaydedilir."],
+ ["Поиск города или страны", "Şehir veya ülke ara"],
+ ["Все типы", "Tüm türler"],
+ ["Маршрут", "Rota"],
+ ["Тип", "Tür"],
+ ["Цена (€)", "Fiyat (€)"],
+ ["Добавить маршрут", "Rota ekle"],
+ ["Создайте новый тестовый рейс между любыми странами. Для авиарейсов ограничения проверяются автоматически.", "İki ülke arasında yeni bir deneme seferi oluşturun"],
+ ["Тип транспорта", "Ulaşım türü"],
+ ["Цена за пассажира (€)", "Yolcu başına fiyat (€)"],
+ ["Город отправления", "Kalkış şehri"],
+ ["Город прибытия", "Varış şehri"],
+ ["Аэропорт / автовокзал", "Havalimanı / otogar"],
+ ["Время прибытия", "Varış saati"],
+ ["18:30 или 06:30 +1", "18:30 veya 06:30 +1"],
+ ["Время в пути", "Yolculuk süresi"],
+ ["Маршрут добавлен", "Rota eklendi"],
+ ["Ограничения авиаперелётов", "Uçuş kısıtlamaları"],
+ ["Запрет действует на авиабронирование в страну и из неё. Базовый список — консервативная политика сервиса по предупреждениям EASA и рекомендациям для поездок на 24.12.2026; это не полный официальный список запретов. Перед коммерческим запуском необходимы актуальные данные перевозчиков и авиационных властей.", "Kısıtlama yalnızca uçuşlar için geçerlidir."],
+ ["Ограничить", "Kısıtla"],
+ ["Базовое ограничение", "Varsayılan kısıtlama"],
+ ["Добавлено админом", "Yönetici ekledi"],
+ ["Защищено", "Korumalı"],
+ ["Снять", "Kaldır"],
+ ["Ограничение сохранено", "Kısıtlama kaydedildi"],
+ ["Заявки на поездку", "Seyahat talepleri"],
+ ["Проверяйте доступность у реальных частных перевозчиков перед подтверждением. Заявки не являются оплаченными заказами.", "Gerçek taşıyıcılardan müsaitlik durumunu doğrulayın"],
+ ["Загрузка…", "Yükleniyor…"],
+ ["Проверка оплаты", "Ödeme incelemesi"],
+ ["Реальные переводы выключены", "Gerçek para transferleri devre dışı"],
+ ["Для приёма денег необходимы подтверждённый перевозчик, проверенная доступность поездки и платёжная интеграция. Реквизиты не запрашиваются и не публикуются.", "Para almak için doğrulanmış bir ödeme hizmeti gerekir."],
+ ["Загрузка настроек…", "Ayarlar yükleniyor…"],
+ ["Тестовые заявления", "Deneme ödeme bildirimleri"],
+ ["Этот раздел имитирует проверку перевода, не принимает деньги и не выдаёт билеты.", "Bu bölüm para transferinin kontrolünü simüle eder. Gerçek ödeme alınmaz."],
+ ["Тестовые заказы. Реальные платежи отсутствуют.", "Deneme siparişleri. Gerçek ödeme yoktur."],
+ ["Ограничено", "Kısıtlı"],
+ ["Авиа", "Uçak"],
+ ["Цена", "Fiyat"],
+ ["Сохранить", "Kaydet"],
+ ["Ничего не найдено", "Sonuç bulunamadı"],
+ ["Фамилия, имя, отчество", "Ad soyad"],
+ ["Банк", "Banka"],
+ ["Номер карты (маска)", "Kart numarası (maskeli)"],
+ ["IBAN (маска)", "IBAN (maskeli)"],
+ ["SWIFT / BIC (образец)", "SWIFT / BIC (örnek)"],
+ ["Назначение", "Ödeme açıklaması"],
+ ["Валюта", "Para birimi"],
+ ["Тестовая поездка", "Deneme yolculuğu"],
+ ["Тестовая услуга", "Deneme seferi"],
+ ["Тестовая операция", "Deneme işlemi"],
+ ["Получатель", "Alıcı"],
+ ["Банк пример", "Örnek banka"],
+ ["Получатель А", "Alıcı A"],
+ ["Получатель Б", "Alıcı B"],
+ ["Банк пример А", "Örnek banka A"],
+ ["Банк пример Б", "Örnek banka B"],
+ ["Учебный", "Eğitim örneği"],
+ ["(не BIC)", "(BIC değildir)"],
+ ["не переводить", "para göndermeyin"],
+ ["(тест)", "(deneme)"],
+ ["ПЛАТЁЖНЫЕ ОБРАЗЦЫ", "ÖDEME YAPILAMAYAN ÖRNEKLER"],
+ ["Поля образца скрыты.", "Örnek alanlar gizli."],
+ ["Платёжные реквизиты (макет)", "Ödeme bilgileri (örnek)"],
+ ["Введите вымышленные данные. Номера всегда маскируются, перевод по ним невозможен.", "Hayali bilgiler girin. Numaralar maskelenir."],
+ ["Фамилия, имя, отчество (образец)", "Ad soyad (örnek)"],
+ ["Название банка (образец)", "Banka adı (örnek)"],
+ ["Способ отображения", "Gösterim şekli"],
+ ["Карта и IBAN", "Kart ve IBAN"],
+ ["Карта", "Kart"],
+ ["Последние 4 цифры карты", "Kartın son 4 hanesi"],
+ ["Последние 4 цифры счёта", "Hesabın son 4 hanesi"],
+ ["Условный код SWIFT / BIC", "Hayali SWIFT / BIC kodu"],
+ ["2–4 буквы. Отображается с префиксом DEMO.", "2–4 harf. DEMO ön ekiyle gösterilir."],
+ ["Назначение (образец)", "Ödeme açıklaması (örnek)"],
+ ["Отображаемые поля", "Görünen alanlar"],
+ ["Сохранить образец", "Örneği kaydet"],
+ ["Вид у покупателя", "Müşteri görünümü"],
+ ["Настройки неплатёжного образца сохранены.", "Ödeme yapılamayan örnek ayarları kaydedildi."],
+ ["Ожидает решения", "Karar bekleniyor"],
+ ["Доступность подтверждена", "Müsaitlik onaylandı"],
+ ["Нет доступности", "Müsait değil"],
+ ["Не проверялась", "İncelenmedi"],
+ ["Ожидает проверки (демо)", "İnceleme bekleniyor (demo)"],
+ ["Подтверждено (демо)", "Onaylandı (demo)"],
+ ["Отклонено (демо)", "Reddedildi (demo)"],
+ ["Заявок пока нет", "Henüz talep yok"],
+ ["Здесь появятся запросы на проверку доступности поездок.", "Seyahat müsaitlik talepleri burada görünecek."],
+ ["Ориентировочный тариф", "Tahmini ücret"],
+ ["Оплата не запрашивается.", "Ödeme talep edilmiyor."],
+ ["Доступность согласована; билет ещё не оформлен.", "Müsaitlik onaylandı. Bilet düzenlenmedi."],
+ ["Перевозчик не подтвердил заявку.", "Taşıyıcı müsaitliği onaylamadı."],
+ ["Требуется проверка наличия мест у реального перевозчика.", "Müsaitlik taşıyıcıdan doğrulanmalıdır."],
+ ["Я проверил доступность у реального перевозчика", "Müsaitliği gerçek taşıyıcıdan doğruladım."],
+ ["Подтвердить доступность", "Müsaitliği onayla"],
+ ["Отклонить заявку", "Talebi reddet"],
+ ["Нет тестовых заявлений об оплате", "Deneme ödeme bildirimi yok"],
+ ["Создайте тестовый заказ, затем выберите имитацию оплаты. Не переводите деньги.", "Deneme siparişi oluşturup ödeme simülasyonunu seçin."],
+ ["Тестовая сумма", "Deneme tutarı"],
+ ["Денежный перевод не совершался.", "Para transferi yapılmadı."],
+ ["Подтвердить (демо)", "Onayla (demo)"],
+ ["Отклонить (демо)", "Reddet (demo)"],
+ ["Поступила новая заявка или тестовое заявление об оплате.", "Yeni seyahat talebi veya deneme ödeme bildirimi var."],
+ ["Перевозчик подтвердил доступность поездки. Оплата не включена.", "Taşıyıcı müsaitliği onayladı."],
+ ["Заявка на поездку отклонена.", "Seyahat talebi reddedildi."],
+ ["Тестовая проверка оплаты подтверждена. Деньги не переводились.", "Deneme ödemesi onaylandı. Para transferi yapılmadı."],
+ ["Тестовая проверка оплаты отклонена.", "Deneme ödemesi reddedildi."],
+ ["Тестовая проверка завершена", "Deneme incelemesi tamamlandı"],
+ ["Тестовая проверка отклонена", "Deneme incelemesi reddedildi"],
+ ["Ожидает проверки", "İnceleme bekleniyor"],
+ ["Проверить заказ", "Siparişi kontrol et"],
+ ["Администратор получил тестовое заявление. Статус обновится автоматически.", "Yönetici deneme bildirimini aldı."],
+ ["Тестовое заявление появилось в админ-панели этого браузера. Статус обновится автоматически.", "Deneme bildirimi bu tarayıcıda görünüyor."],
+ ["Администратор подтвердил симуляцию. Денег не получено. Настоящий билет не выдаётся.", "Yönetici simülasyonu onayladı."],
+ ["Администратор отклонил симуляцию. Денег не получено.", "Yönetici simülasyonu reddetti."],
+ ["Нажмите кнопку, чтобы имитировать заявление об оплате. Ничего переводить не нужно.", "Ödeme bildirimini simüle etmek için tıklayın"],
+ ["Закрыть", "Kapat"],
+ ["Оплата", "Ödeme"],
+ ["Заказ", "Sipariş"],
+ ["Показанные образцы не являются банковскими реквизитами. Тестовый заказ не является проездным документом.", "Gösterilen örnekler ödeme için geçersizdir."],
+ ["Учебный платёжный сценарий", "Ödeme demosu"],
+ ["К моим заказам", "Siparişlerime git"],
+ ["Тестовое заявление отправлено администратору.", "Deneme bildirimi yöneticiye gönderildi."],
+ ["Заявка отправлена", "Talep gönderildi"],
+ ["Номер", "Referans"],
+ ["Администратор проверит доступность у перевозчика. Ничего оплачивать не нужно. Это не билет.", "Yönetici müsaitliği kontrol edecek."],
+ ["Заявка сохранена локально. Проверьте её в админ-панели этого браузера. Ничего оплачивать не нужно. Это не билет.", "Talep yerel olarak kaydedildi. Yönetim panelinden inceleyin."],
+ ["Мои заявки", "Taleplerim"],
+ ["Статус проверки", "İnceleme durumu"],
+ ["Тестовых заказов пока нет", "Henüz deneme siparişi yok"],
+ ["После подтверждения тестового заказа он появится здесь.", "Onayladığınız deneme siparişleri burada görünecek."],
+ ["Подтверждение бронирования", "Rezervasyon onayı"],
+ ["Авиабилет", "Uçak bileti"],
+ ["Автобусный билет", "Otobüs bileti"],
+ ["Дата", "Tarih"],
+ ["Отправление", "Kalkış"],
+ ["Тариф за пассажира", "Yolcu başına ücret"],
+ ["Итого", "Toplam"],
+ ["Это тестовое бронирование. Деньги не списываются, настоящий билет не оформляется.", "Bu bir deneme rezervasyonudur. Para alınmaz ve bilet düzenlenmez."],
+ ["Подтвердить заказ", "Siparişi onayla"],
+ ["Запросить доступность у водителя (без оплаты)", "Sürücünün müsaitliğini sor (ödemesiz)"],
+ ["Подтверждаем…", "Onaylanıyor…"],
+ ["Тестовый заказ создан", "Deneme siparişi oluşturuldu"],
+ ["Номер бронирования", "Rezervasyon numarası"],
+ ["Сумма", "Tutar"],
+ ["Деньги не списаны. Этот заказ не является проездным документом.", "Ücret alınmadı. Bu sipariş bilet değildir."],
+ ["Вернуться к поиску", "Aramaya dön"],
+ ["Решение по заявке сохранено.", "Talep kararı kaydedildi."],
+ ["Решение по симуляции сохранено.", "Simülasyon kararı kaydedildi."],
+ ["Новый тариф сохранён. Он действует для всех новых заказов.", "Yeni ücret kaydedildi. Tüm kullanıcılar için geçerlidir."],
+ ["Ограничение снято", "Kısıtlama kaldırıldı"],
+ ["Wayfar — Авиа и автобусные билеты", "Wayfar — Uçak ve otobüs biletleri"],
+ ["Поиск международных авиабилетов и автобусных билетов.", "Uluslararası uçak ve otobüs bileti arama."],
+ ["Язык интерфейса", "Arayüz dili"],
+ ["Авто", "Otomatik"],
+ ["Хранилище временно недоступно. Повторите позже.", "Depolama geçici olarak kullanılamıyor."],
+ ["Войдите в аккаунт владельца.", "Site sahibi hesabına giriş yapın."],
+ ["Недопустимый источник запроса.", "Geçersiz istek kaynağı."],
+ ["Войдите, чтобы просмотреть бронирования.", "Rezervasyonları görmek için giriş yapın."],
+ ["Войдите, чтобы просмотреть заявки.", "Talepleri görmek için giriş yapın."],
+ ["Войдите, чтобы создать заявку.", "Talep oluşturmak için giriş yapın."],
+ ["Проверьте дату и число пассажиров.", "Tarihi ve yolcu sayısını kontrol edin."],
+ ["Запрос доступности возможен только для наземных поездок.", "Müsaitlik talepleri yalnızca uygun rotalarda kullanılabilir."],
+ ["Некорректное решение.", "Geçersiz karar."],
+ ["Сначала подтвердите, что реальный перевозчик согласовал доступность.", "Önce gerçek taşıyıcıdan müsaitliği doğrulayın."],
+ ["Заявка не найдена или решение уже принято.", "Talep bulunamadı veya zaten sonuçlandı."],
+ ["Проверьте образец: названия без цифр, только четыре цифры карты и счёта, от двух до четырёх букв для условного кода.", "Örneği kontrol edin. Adlarda rakam kullanmayın."],
+ ["Допустимы только готовые неплатёжные образцы и параметры их отображения.", "Yalnızca ödeme yapılamayan örnekler ve son dört hane kabul edilir."],
+ ["Войдите, чтобы продолжить.", "Devam etmek için giriş yapın."],
+ ["Недействительный номер тестового заказа.", "Geçersiz deneme siparişi numarası."],
+ ["Тестовый заказ не найден.", "Deneme siparişi bulunamadı."],
+ ["Симуляция не найдена или решение уже принято.", "Simülasyon bulunamadı veya zaten sonuçlandı."],
+ ["Реальная оплата отключена: не подключены перевозчик и подтверждённый платёжный сервис.", "Gerçek ödemeler kapalı. Para alınmaz."],
+ ["Проверьте тариф (от 1 до 100 000 EUR).", "Ücreti kontrol edin (1–100.000 EUR)."],
+ ["Заполните все поля корректно.", "Tüm alanları doğru doldurun."],
+ ["Выберите страну.", "Ülke seçin."],
+ ["Базовое ограничение можно снять только после проверки авиационных предупреждений.", "Varsayılan kısıtlama yalnızca sunucudan değiştirilebilir."],
+ ["Войдите, чтобы создать бронирование.", "Rezervasyon için giriş yapın."],
+ ["Проверьте дату, число пассажиров и тариф.", "Tarihi, yolcu sayısını ve ücreti kontrol edin."],
+ ["Маршрут не найден.", "Rota bulunamadı."],
+ ["Авиабронирование в данном направлении ограничено.", "Bu rota için uçuş rezervasyonu yapılamıyor."],
+ ["Цена изменилась. Проверьте новый тариф перед подтверждением.", "Fiyat değişti. Yeni ücreti kontrol edin."],
+ ["Цена изменилась. Подтвердите новый тариф.", "Fiyat değişti. Yeni ücreti onaylayın."],
+ ["Не найдено.", "Bulunamadı."],
+ ["Не удалось выполнить запрос. Попробуйте ещё раз.", "İstek başarısız oldu. Yeniden deneyin."],
+ ["Хранилище браузера недоступно: данные сохранятся только до закрытия страницы.", "Tarayıcı depolaması kullanılamıyor. Değişiklikler kaybolabilir."],
+ ["Варшава", "Varşova"],
+ ["Париж", "Paris"],
+ ["Берлин", "Berlin"],
+ ["Барселона", "Barselona"],
+ ["Лондон", "Londra"],
+ ["Нью-Йорк", "New York"],
+ ["Рим", "Roma"],
+ ["Лос-Анджелес", "Los Angeles"],
+ ["Токио", "Tokyo"],
+ ["Сингапур", "Singapur"],
+ ["Сидней", "Sidney"],
+ ["Сан-Паулу", "São Paulo"],
+ ["Буэнос-Айрес", "Buenos Aires"],
+ ["Йоханнесбург", "Johannesburg"],
+ ["Найроби", "Nairobi"],
+ ["Стамбул", "İstanbul"],
+ ["Торонто", "Toronto"],
+ ["Сеул", "Seul"],
+ ["Дели", "Delhi"],
+ ["Бангкок", "Bangkok"],
+ ["Осака", "Osaka"],
+ ["Мадрид", "Madrid"],
+ ["Окленд", "Auckland"],
+ ["Мельбурн", "Melbourne"],
+ ["Киев", "Kiev"],
+ ["Львов", "Lviv"],
+ ["Краков", "Krakov"],
+ ["Амстердам", "Amsterdam"],
+ ["Прага", "Prag"],
+ ["Вена", "Viyana"],
+ ["Лиссабон", "Lizbon"],
+ ["Вашингтон", "Washington"],
+ ["Монреаль", "Montreal"],
+ ["Рио-де-Жанейро", "Rio de Janeiro"],
+ ["Днепр", "Dnipro"],
+ ["Куала-Лумпур", "Kuala Lumpur"],
+ ["Мендоса", "Mendoza"],
+ ["Сантьяго", "Santiago"],
+ ["Канберра", "Canberra"],
+ ["Автовокзал", "Otogar"],
+ ["Авиационные предупреждения EASA", "EASA havacılık uyarıları"],
+ ["Дополнительная информация", "Ek bilgi"],
+ ["Не выбрано", "Seçilmedi"],
+ ["Требуется проверка доступности", "Müsaitlik doğrulanmalıdır"],
+ ["Оплата недоступна", "Ödeme yapılamıyor"],
+ ["Заявка не является билетом", "Talep bilet değildir"],
+ ["Введите текст", "Metin girin"],
+ ["Допустимые фразы:", "İzin verilen ifadeler"],
+ ["Введите одну из указанных фраз или оставьте поле пустым.", "Listedeki ifadelerden birini girin"],
+ ["Идентификационный номер поездки", "Seyahat numarası"],
+ ["Присваивается автоматически", "Otomatik atanır"],
+ ["Номер формируется при создании заказа.", "Talep oluşturulduğunda numara otomatik atanır."],
+ ["Учебный платёжный сценарий", "Ödeme demosu"],
+ ["Примечание", "Not"],
+ ["Демонстрационный каталог", "Demo kataloğu"],
+ ["Расписание и тарифы условные. Заказы не являются билетами. Денежные переводы не нужны и не принимаются.", "Seferler ve ücretler örnektir. Siparişler bilet değildir. Para transferi gerekmez ve kabul edilmez."],
+ ["Денежные операции недоступны, билеты не выдаются.", "Ödeme yapılamaz ve bilet düzenlenmez."],
+ ["Учебный", "Demo"],
+ ["Введите только условные данные. Реквизиты для перевода не запрашиваются.", "Yalnızca örnek bilgiler girin. Para transferi yapılamaz."],
+ ["Это неплатёжный образец. Не переводите деньги.", "Bu örnek ödeme için kullanılamaz. Para göndermeyin."],
+ ["НЕПЛАТЁЖНЫЕ ОБРАЗЦЫ", "ÖDEME YAPILAMAYAN ÖRNEKLER"],
+ ["Имитация оплаты", "Ödeme simülasyonu"],
+ ["ДЕНЕЖНЫЕ ПЕРЕВОДЫ ОТКЛЮЧЕНЫ", "PARA TRANSFERLERİ KAPALI"],
+ ["Не переводите деньги. Это имитация проверки, не оплата и не билет.", "Para göndermeyin. Bu simülasyonda gerçek ödeme yapılmaz."],
+ ["Имитировать проверку оплаты", "Ödeme incelemesini simüle et"],
+ ["Нажмите кнопку, чтобы отправить тестовое заявление на рассмотрение. Денежный перевод не нужен.", "Deneme bildirimini incelemeye gönder"],
+ ["Тестовое заявление отправлено администратору. Статус обновится автоматически.", "Deneme bildirimi yöneticiye gönderildi."],
+ ["Создать тестовый заказ", "Deneme siparişi oluştur"],
+ ["Подтверждение тестового заказа", "Deneme siparişi onayı"],
+ ["Авианаправление", "Uçuş yönü"],
+ ["Автобусное направление", "Otobüs güzergâhı"],
+ ["Заявка отправлена администратору. Статус доступен в разделе «Мои бронирования». Ничего оплачивать не нужно. Это не билет.", "Talep yöneticiye gönderildi."],
+ ["Только учебные неплатёжные образцы. Денежные переводы не совершаются.", "Yalnızca örnektir. Para göndermeyin."],
+ ["Выйти", "Çıkış yap"],
+ ["Live-поддержка", "Canlı destek"],
+ ["Вопросы о поездках и заявках", "Seyahat ve talep soruları"],
+ ["Закрыть поддержку", "Desteği kapat"],
+ ["История сообщений", "Mesaj geçmişi"],
+ ["Выберите вопрос", "Soru seçin"],
+ ["Выберите ответ", "Yanıt seçin"],
+ ["Выберите вопрос — ответ будет в этом диалоге.", "Bir soru seçin. Yanıt burada görünecek."],
+ ["Выберите обращение и отправьте ответ.", "Bir görüşme seçip yanıt gönderin."],
+ ["Обращения", "Görüşmeler"],
+ ["Обращение", "Görüşme"],
+ ["Выберите диалог", "Görüşme seçin"],
+ ["Нет обращений.", "Henüz görüşme yok."],
+ ["Пока нет сообщений.", "Henüz mesaj yok."],
+ ["Посетитель", "Ziyaretçi"],
+ ["Поддержка", "Destek"],
+ ["Отправить", "Gönder"],
+ ["Новое обращение в Live-поддержку", "Yeni canlı destek görüşmesi"],
+ ["Не удалось загрузить сообщения. Повторите через несколько секунд.", "Mesajlar yüklenemedi. Yeniden deneyin."],
+ ["Уточните расписание поездки.", "Sefer saatlerini öğrenebilir miyim?"],
+ ["Проверьте доступность маршрута.", "Rota müsaitliğini kontrol eder misiniz?"],
+ ["Есть вопрос о багаже.", "Bagajla ilgili bir sorum var."],
+ ["Уточните место отправления.", "Kalkış yerini belirtir misiniz?"],
+ ["Уточните статус моей заявки.", "Talebimin durumunu kontrol eder misiniz?"],
+ ["Как изменить данные заявки?", "Talebimi nasıl değiştirebilirim?"],
+ ["Хочу отменить заявку.", "Talebimi iptal etmek istiyorum."],
+ ["Нужна помощь с сайтом.", "Siteyle ilgili yardıma ihtiyacım var."],
+ ["Спасибо за помощь!", "Yardımınız için teşekkürler!"],
+ ["Здравствуйте! Ваше обращение получено.", "Merhaba! Talebinizi aldık."],
+ ["Уточняем информацию о направлении.", "Rota bilgilerini kontrol ediyoruz."],
+ ["Расписание необходимо проверить у перевозчика.", "Sefer saatleri taşıyıcıdan doğrulanmalıdır."],
+ ["Доступность пока не подтверждена.", "Müsaitlik henüz onaylanmadı."],
+ ["Условия провоза багажа зависят от перевозчика.", "Bagaj kuralları taşıyıcıya göre değişir."],
+ ["Место отправления уточняется после проверки доступности.", "Kalkış yeri daha sonra doğrulanacak."],
+ ["Выберите направление и отправьте предварительную заявку через сайт.", "Bir rota seçip ön talep gönderin."],
+ ["Статус заявки доступен в разделе «Мои бронирования».", "Talebinizin durumunu Rezervasyonlarım bölümünde görebilirsiniz."],
+ ["Отправьте новую заявку с актуальными параметрами.", "Güncel bilgilerle yeni talep gönderin."],
+ ["Обращение об отмене получено.", "İptal talebinizi aldık."],
+ ["Обновите страницу и повторите действие.", "Sayfayı yenileyip tekrar deneyin."],
+ ["Оплата не подключена. Ничего переводить не нужно.", "Ödeme yapılamaz. Para göndermeyin."],
+ ["Ваше обращение обработано.", "Talebiniz işlendi."],
+ ["Пожалуйста!", "Rica ederiz!"],
+ ["Сообщение", "Mesaj"],
+ ["Напишите сообщение…", "Mesaj yazın…"],
+ ["Напишите сообщение — ответ появится здесь.", "Mesaj yazın. Yanıt burada görünecek."],
+ ["Вопросы о поездках. Не отправляйте реквизиты и ссылки.", "Yalnızca seyahat soruları sorun. Kişisel veya finansal bilgilerinizi paylaşmayın."],
+ ["Введите сообщение.", "Mesaj girin."],
+ ["Введите сообщение от 1 до 500 символов.", "1–500 karakterlik bir mesaj girin."],
+ ["Чат предназначен для вопросов о поездках. Платёжные сведения, переводы и внешние контакты недоступны.", "Bu sohbet yalnızca seyahat soruları içindir."],
+ ["Номера счетов, карт, телефонов и другие длинные идентификаторы не принимаются.", "Hesap, kart ve telefon numaraları ile kişisel bilgiler yasaktır."],
+ ["Ссылки в поддержке недоступны.", "Destek sohbetinde bağlantılara izin verilmez."],
+ ["Текстовый чат · до 500 символов", "Metin sohbeti · en fazla 500 karakter"],
+ ["Текстовый чат: напишите ответ в поле ниже.", "Metin sohbeti: aşağıdaki alana yanıtınızı yazın."]]);
+const localeIndex=new Map(localeRows.map(r=>[r[0],r]));
+const languageQuery=new URL(location.href).searchParams.get('lang');
+let storedLanguage=null;
+try{storedLanguage=localStorage.getItem(languageKey)}catch{}
+let languagePreference=languageQuery==='auto'?'auto':Object.hasOwn(languageNames,languageQuery)?languageQuery:Object.hasOwn(languageNames,storedLanguage)?storedLanguage:'auto';
+try{if(languageQuery==='auto')localStorage.removeItem(languageKey);else if(Object.hasOwn(languageNames,languageQuery))localStorage.setItem(languageKey,languageQuery)}catch{}
+const wfCountry=(document.querySelector('meta[name="wayfar-country"]')?.content||'').trim().toUpperCase();
+const wfRegionalLanguage=new Map([['TR','tr'],['UA','uk'],['RU','ru'],...['GB','US','AU','NZ','IE','CA'].map(c=>[c,'en'])]).get(wfCountry);
+const interfaceLanguage=languagePreference==='auto'
+ ? wfRegionalLanguage || ([...(navigator.languages||[]),navigator.language].map(langOf).find(l=>Object.hasOwn(languageNames,l))||'en')
+ : languagePreference;
+document.documentElement.lang=interfaceLanguage;
+const languageColumn=interfaceLanguage==='en'?1:interfaceLanguage==='uk'?2:interfaceLanguage==='tr'?3:0;
+function t(value){
+ const s=String(value??'');
+ const key=s.replace(/\s+/gu,' ').trim();
+ const row=localeIndex.get(key);
+ if(interfaceLanguage==='tr')return wfTurkish.get(key)??row?.[1]??s;
+ return row?.[languageColumn]??s;
+}
+function localizedDuration(s){
+ if(interfaceLanguage==='ru')return s;
+ const m=String(s).match(/^(\d+) ч(?: (\d+) мин)?$/u);
+ if(!m)return s;
+ if(interfaceLanguage==='tr')return m[1]+' sa'+(m[2]?' '+m[2]+' dk':'');
+ return m[1]+(interfaceLanguage==='en'?' h':' год')+(m[2]?' '+m[2]+(interfaceLanguage==='en'?' min':' хв'):'');
+}
+function translateUiText(raw){
+ if(interfaceLanguage==='ru'||!/[\u0400-\u04ff]/u.test(raw))return raw;
+ const s=raw.trim();
+ if(!s)return raw;
+ if(interfaceLanguage==='tr'&&/^за [0-9]+ пасс[.]$/.test(s))return raw.replace(s,s.split(' ')[1]+' yolcu için');
+ const exact=t(s);
+ let translated=exact;
+ if(exact===s){
+  if(/^(\d+) ч(?: (\d+) мин)?$/u.test(s))translated=localizedDuration(s);
+  else if(s.startsWith('Учебный: '))translated=t('Учебный')+': '+t(s.slice('Учебный: '.length));
+  else if(/^DEMO-[A-Z]+ \(не BIC\)$/u.test(s))translated=s.replace('(не BIC)',t('(не BIC)'));
+  else if(/^[A-Z]{3} \(тест\)$/u.test(s))translated=s.replace('(тест)',t('(тест)'));
+  else if(s.startsWith('Оплата не запрашивается. '))translated=t('Оплата не запрашивается.')+' '+t(s.slice('Оплата не запрашивается. '.length));
+  else if(s.includes(' · '))translated=s.split(' · ').map(translateUiText).join(' · ');
+  else if(s.includes(' — '))translated=s.split(' — ').map(translateUiText).join(' — ');
+  else if(/^за \d+ пасс\.$/u.test(s))translated=t('за')+' '+s.match(/\d+/)[0]+' '+t('пасс.');
+  else if(/^\d+ пасс\.$/u.test(s))translated=s.match(/\d+/)[0]+' '+t('пасс.');
+  else if(s.startsWith('Цена '))translated=t('Цена')+' '+s.slice('Цена '.length);
+  else for(const label of ['Найдено вариантов','Ориентировочный тариф','Тестовая сумма','Номер бронирования','Номер']){
+   if(s.startsWith(label+':')){translated=t(label)+s.slice(label.length);break}
+  }
+ }
+ return raw.slice(0,raw.indexOf(s))+translated+raw.slice(raw.indexOf(s)+s.length);
+}
+function installLocalization(){
+ const select=document.getElementById('languageSelect');
+ for(const [code,name] of [['auto',t('Авто')],...Object.entries(languageNames)]){
+  const option=document.createElement('option');option.value=code;option.textContent=name;select.append(option);
+ }
+ select.value=languagePreference;
+ select.addEventListener('change',()=>{
+  const value=select.value;try{if(value==='auto')localStorage.removeItem(languageKey);else localStorage.setItem(languageKey,value)}catch{}
+  const next=new URL(location.href);next.searchParams.set('lang',value);location.assign(next.href);
+ });
+ if(interfaceLanguage==='ru')return;
+ const textHistory=new WeakMap(),attrsHistory=new WeakMap();
+ const skip='script,style,svg,textarea,code,#languageSelect,[data-no-translate]';
+ function visit(node){
+  if(node.nodeType===3){
+   if(node.parentElement?.closest(skip)||textHistory.get(node)===node.data)return;
+   const translated=translateUiText(node.data);textHistory.set(node,translated);
+   if(translated!==node.data)node.data=translated;
+  }else if(node.nodeType===1&&!node.closest(skip)){
+   let seen=attrsHistory.get(node);if(!seen){seen=new Map();attrsHistory.set(node,seen)}
+   for(const a of ['title','placeholder','aria-label','alt','content']){
+    if(!node.hasAttribute(a))continue;
+    const old=node.getAttribute(a);if(seen.get(a)===old)continue;
+    const translated=translateUiText(old);seen.set(a,translated);
+    if(old!==translated)node.setAttribute(a,translated);
+   }
+   for(const child of node.childNodes)visit(child);
+  }
+ }
+ visit(document.head);visit(document.body);
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(r.type==='characterData'||r.type==='attributes')visit(r.target);
+   else for(const child of r.addedNodes)visit(child);
+  }
+ }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label','alt']});
+}
+
+installLocalization();
